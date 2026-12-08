@@ -8,7 +8,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: haibane-media-recovery
+  group: haibane-media-recovery-slow
   cancel-in-progress: false
 
 env:
@@ -31,7 +31,7 @@ jobs:
             gh release create "$RELEASE" --target "$GITHUB_SHA" --latest=false --title 'Союз Серокрылых — видео' --notes 'Файлы для плеера «Союз Серокрылых».'
           fi
           manifest=$(gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GH_REPO/contents/.github/haibane-media.json?ref=$GITHUB_SHA")
-          printf 'videos=%s\n' "$(jq -ce 'length as $n | if $n == 2 then . else error("Expected two recovery episodes") end' <<<"$manifest")" >> "$GITHUB_OUTPUT"
+          printf 'videos=%s\n' "$(jq -ce 'length as $n | if $n == 3 then . else error("Expected three recovery episodes") end' <<<"$manifest")" >> "$GITHUB_OUTPUT"
 
   mirror:
     runs-on: ubuntu-latest
