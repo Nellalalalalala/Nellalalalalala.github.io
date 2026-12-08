@@ -1,0 +1,80 @@
+[
+  {
+    "episode": "01",
+    "drive_id": "1jbGHyFPrAHAofaykbggq41vOdfU_iAAu",
+    "digest": "5ea7c47d6fa92d5d5315eb91a76d3617",
+    "size": 908364365
+  },
+  {
+    "episode": "02",
+    "drive_id": "",
+    "digest": "86f177ba1b309c5c57275314e691f7e21823179a",
+    "size": 951358690
+  },
+  {
+    "episode": "03",
+    "drive_id": "19Qdkn6K_5qje1eNHfqw7bAXVESclp8_3",
+    "digest": "c0eec12e0d8a6807b0d4b84bff1e5af9",
+    "size": 908543114
+  },
+  {
+    "episode": "04",
+    "drive_id": "",
+    "digest": "af82f774f5edc7e4dd8650c86c62d0eaef241f5d",
+    "size": 951810752
+  },
+  {
+    "episode": "05",
+    "drive_id": "",
+    "digest": "9f734f2091797625d69f983def85845124795eea",
+    "size": 1007150926
+  },
+  {
+    "episode": "06",
+    "drive_id": "",
+    "digest": "b502cd8914d287c3bb0218bc0a75ef66e54efe43",
+    "size": 1007343663
+  },
+  {
+    "episode": "07",
+    "drive_id": "",
+    "digest": "b06ddb1ec0827c9583180862838fa6bddb0fe92e",
+    "size": 1001698977
+  },
+  {
+    "episode": "08",
+    "drive_id": "",
+    "digest": "c07bf5c2ac8367a421f3a17db7ad4b3532c82093",
+    "size": 1007983511
+  },
+  {
+    "episode": "09",
+    "drive_id": "",
+    "digest": "426698999647799ede04762497a64fedc339a420",
+    "size": 999533995
+  },
+  {
+    "episode": "10",
+    "drive_id": "",
+    "digest": "6e5bd300feeb37421f04399981ee610197358662",
+    "size": 1007832687
+  },
+  {
+    "episode": "11",
+    "drive_id": "",
+    "digest": "7601f5025c0388d625876a0ef07818fcc86102b9",
+    "size": 999782983
+  },
+  {
+    "episode": "12",
+    "drive_id": "",
+    "digest": "8bd8a4f63e09dec0f1bea45e328d4b62297d6290",
+    "size": 1007555724
+  },
+  {
+    "episode": "13",
+    "drive_id": "",
+    "digest": "1c5bb296b9e25df80cb800ca03ae7bc8c32ea307",
+    "size": 1057409139
+  }
+]

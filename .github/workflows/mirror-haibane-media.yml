@@ -1,0 +1,102 @@
+name: Mirror Haibane media
+on:
+  push:
+    branches:
+      - haibane-media-transfer
+
+permissions:
+  contents: write
+
+concurrency:
+  group: haibane-media-transfer
+  cancel-in-progress: false
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+  RELEASE: haibane-renmei-media
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      videos: ${{ steps.manifest.outputs.videos }}
+    steps:
+      - id: manifest
+        name: Open release and read the manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! gh release view "$RELEASE" >/dev/null 2>&1; then
+            gh release create "$RELEASE" --target "$GITHUB_SHA" --latest=false --title 'Союз Серокрылых — видео' --notes 'Файлы для плеера «Союз Серокрылых».'
+          fi
+          manifest=$(gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GH_REPO/contents/.github/haibane-media.json?ref=$GITHUB_SHA")
+          printf 'videos=%s\n' "$(jq -ce 'length as $n | if $n == 13 then . else error("Expected all 13 episodes") end' <<<"$manifest")" >> "$GITHUB_OUTPUT"
+
+  mirror:
+    runs-on: ubuntu-latest
+    needs: prepare
+    name: Episode ${{ matrix.episode }}
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        include: ${{ fromJSON(needs.prepare.outputs.videos) }}
+    env:
+      EPISODE: ${{ matrix.episode }}
+      DRIVE_ID: ${{ matrix.drive_id }}
+      DIGEST: ${{ matrix.digest }}
+      SOURCE_SIZE: ${{ matrix.size }}
+    steps:
+      - name: Fetch and verify the original video streams
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$EPISODE" =~ ^(0[1-9]|1[0-3])$ ]]
+          [[ "$SOURCE_SIZE" =~ ^[0-9]+$ ]]
+          name="ep$EPISODE.mp4"
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+          video="$work/$name"
+          assets=$(gh release view "$RELEASE" --json assets)
+          if jq -e --arg name "$name" '.assets | any(.name == $name and .state == "uploaded" and .size > 850000000)' <<<"$assets" >/dev/null; then
+            echo "$name is already uploaded"
+            exit 0
+          fi
+          fetch=(curl --fail --location --silent --show-error --retry 2 --retry-delay 4 --max-time 450)
+          if [[ -n "$DRIVE_ID" ]]; then
+            [[ "$DRIVE_ID" =~ ^[A-Za-z0-9_-]+$ && "$DIGEST" =~ ^[a-f0-9]{32}$ ]]
+            "${fetch[@]}" --output "$video" "https://drive.usercontent.google.com/download?id=$DRIVE_ID&export=download&confirm=t"
+            [[ "$(stat -c '%s' "$video")" == "$SOURCE_SIZE" ]]
+            printf '%s  %s\n' "$DIGEST" "$video" | md5sum -c
+          else
+            [[ "$DIGEST" =~ ^[a-f0-9]{40}$ ]]
+            if ! command -v ffmpeg >/dev/null; then
+              sudo apt-get update -qq
+              sudo apt-get install -y -qq ffmpeg
+            fi
+            original="$work/source.mkv"
+            url="https://archive.org/download/haibane-renmei_202606/Haibane%20Renmei%20-%20S01E$EPISODE.mkv"
+            "${fetch[@]}" --output "$original" "$url"
+            [[ "$(stat -c '%s' "$original")" == "$SOURCE_SIZE" ]]
+            printf '%s  %s\n' "$DIGEST" "$original" | sha1sum -c
+            ffmpeg -nostdin -v error -i "$original" -map 0:v:0 -map 0:a:m:language:jpn \
+              -c copy -disposition:a:0 default -movflags +faststart "$video"
+            ffmpeg -nostdin -v error -i "$original" -map 0:v:0 -map 0:a:m:language:jpn \
+              -c copy -f streamhash -hash sha256 pipe:1 > "$work/source-streams"
+            ffmpeg -nostdin -v error -i "$video" -map 0:v:0 -map 0:a:0 \
+              -c copy -f streamhash -hash sha256 pipe:1 > "$work/mirror-streams"
+            cmp "$work/source-streams" "$work/mirror-streams"
+          fi
+          size=$(stat -c '%s' "$video")
+          checksum=$(sha256sum "$video" | cut -d ' ' -f 1)
+          upload=$(gh api "repos/$GH_REPO/releases/tags/$RELEASE" --jq '.upload_url | split("{")[0]')
+          [[ "$upload" == "https://uploads.github.com/repos/$GH_REPO/releases/"*"/assets" ]]
+          response=$(curl --fail-with-body --silent --show-error --max-time 450 \
+            -H "Authorization: Bearer $GH_TOKEN" -H 'Content-Type: video/mp4' \
+            --request POST --upload-file "$video" "$upload?name=$name")
+          jq -e --argjson size "$size" --arg digest "sha256:$checksum" \
+            '.state == "uploaded" and .size == $size and .digest == $digest and .content_type == "video/mp4"' \
+            <<<"$response" >/dev/null
+          echo "$name mirrored and verified, $size bytes"
