@@ -38,6 +38,7 @@ const status = document.querySelector("#status");
 const episodeTitle = document.querySelector("#episode-title");
 const episodeNumber = document.querySelector("#episode-number");
 const mediaBase = new URL(document.documentElement.dataset.mediaBase, document.baseURI);
+const captionBase = new URL(document.documentElement.dataset.captionBase || mediaBase, document.baseURI);
 const storageKey = "haibane-progress-v1";
 
 let saved = { episode: 0, times: {}, watched: {} };
@@ -48,7 +49,6 @@ try {
   // Playback is still available when local storage is unavailable.
 }
 let active = -1;
-let hls;
 let lastSavedAt = 0;
 let captionsEnabled = true;
 let started = false;
@@ -165,8 +165,6 @@ function stopPlayback() {
   saveTime();
   started = false;
   video.pause();
-  hls?.destroy();
-  hls = undefined;
   video.removeAttribute("src");
   video.querySelector("track")?.remove();
   video.load();
@@ -191,44 +189,18 @@ function beginPlayback() {
   showError("");
 
   const key = `ep${String(active + 1).padStart(2, "0")}`;
-  const driveVideo = window.haibaneDriveVideos?.[key];
-  const isHls = !driveVideo && document.documentElement.dataset.mediaFormat === "hls";
-  const mediaUrl = driveVideo || new URL(isHls ? `${key}/index.m3u8` : `${key}.mp4`, mediaBase).href;
   const track = document.createElement("track");
   track.kind = "subtitles";
   track.label = "Русские · Reanimedia";
   track.srclang = "ru";
-  track.src = driveVideo
-    ? new URL(`assets/captions/${key}.vtt`, document.baseURI).href
-    : new URL(isHls ? `${key}/ru.vtt` : `${key}.vtt`, mediaBase).href;
+  track.src = new URL(`${key}.vtt`, captionBase).href;
   track.default = captionsEnabled;
   track.addEventListener("error", () => {
     if (track.isConnected) showError("Русские субтитры не загрузились.");
   });
   video.append(track);
   track.track.mode = captionsEnabled ? "showing" : "disabled";
-
-  if (!isHls || video.canPlayType("application/vnd.apple.mpegurl")) {
-    video.src = mediaUrl;
-  } else if (window.Hls?.isSupported()) {
-    const player = new window.Hls({ maxBufferLength: 45, backBufferLength: 45 });
-    hls = player;
-    player.on(window.Hls.Events.ERROR, (_event, data) => {
-      if (data.fatal && hls === player) {
-        stopPlayback();
-        start.hidden = false;
-        showError("Видео не загрузилось. Попробуй запустить серию снова.");
-      }
-    });
-    player.loadSource(mediaUrl);
-    player.attachMedia(video);
-  } else {
-    stopPlayback();
-    start.hidden = false;
-    showError("Этот браузер не поддерживает воспроизведение HLS.");
-    return;
-  }
-
+  video.src = new URL(`${key}.mp4`, mediaBase).href;
   requestPlay();
 }
 
