@@ -256,6 +256,7 @@ video { display: block; width: 100%; height: 100%; object-fit: contain; }
 .right-column { min-width: 0; }
 .playlist-header { padding: 0 5px 9px; }
 .playlist-header h2 { margin: 0; font: 600 1.52rem/1.3 Georgia, serif; }
+.playlist-header p { margin: 4px 0 0; color: var(--muted); font-size: .75rem; }
 .playlist ol {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -305,8 +306,10 @@ video { display: block; width: 100%; height: 100%; object-fit: contain; }
 }
 .playlist li:nth-child(2n) .episode-button::before { border-radius: 4px 8px 3px 8px / 9px 5px 8px 3px; }
 .playlist li:nth-child(3n) .episode-button::before { background: linear-gradient(137deg, #e1e2d4, #d0d1bf); }
-.playlist .episode-button:hover::before { background: #fff7dd; }
+.playlist .episode-button:hover:not(:disabled)::before { background: #fff7dd; }
 .playlist .episode-button[aria-current="true"]::before { background: linear-gradient(137deg, #cbd4b0, #aeb995); border-color: #798961; }
+.episode-button:disabled { opacity: .63; cursor: default; }
+.player-button:disabled { opacity: .55; cursor: default; }
 .episode-button[aria-current="true"] .episode-index, .episode-button.is-watched .episode-index { color: #3d4d2e; font-weight: 700; }
 .episode-index { color: var(--muted); font: 500 .94rem/1.2 Georgia, serif; font-variant-numeric: tabular-nums; text-align: center; }
 .list-title {

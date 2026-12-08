@@ -39,6 +39,8 @@ const episodeTitle = document.querySelector("#episode-title");
 const episodeNumber = document.querySelector("#episode-number");
 const mediaBase = new URL(document.documentElement.dataset.mediaBase, document.baseURI);
 const captionBase = new URL(document.documentElement.dataset.captionBase || mediaBase, document.baseURI);
+const readyEpisodes = new Set(document.documentElement.dataset.availableEpisodes?.split(",").map(Number));
+const isAvailable = index => !readyEpisodes.size || readyEpisodes.has(index + 1);
 const storageKey = "haibane-progress-v1";
 
 let saved = { episode: 0, times: {}, watched: {} };
@@ -139,10 +141,11 @@ function setEpisode(index, updateAddress = false) {
   list.querySelectorAll("button").forEach((button, number) => {
     button.setAttribute("aria-current", number === index ? "true" : "false");
   });
-  next.disabled = index === episodes.length - 1;
+  next.disabled = index === episodes.length - 1 || !isAvailable(index + 1);
+  playToggle.disabled = !isAvailable(index);
   startLabel.textContent = saved.times[index] > 4 ? "Продолжить" : "Смотреть";
-  start.hidden = started;
-  showError("");
+  start.hidden = started || !isAvailable(index);
+  showError(isAvailable(index) ? "" : "Серия ещё загружается.");
 
   if (updateAddress) {
     const url = new URL(location.href);
@@ -180,6 +183,7 @@ function requestPlay() {
 }
 
 function beginPlayback() {
+  if (!isAvailable(active)) return;
   if (started) {
     requestPlay();
     return;
@@ -214,7 +218,8 @@ episodes.forEach(([title, minutes], index) => {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "episode-button";
-  button.title = title;
+  button.disabled = !isAvailable(index);
+  button.title = button.disabled ? `${title} · загружается` : title;
   button.setAttribute("aria-label", `Серия ${index + 1}. ${title}. ${minutes} минут`);
   const number = document.createElement("span");
   number.className = "episode-index";
@@ -259,7 +264,7 @@ video.addEventListener("ended", () => {
   delete saved.times[active];
   store();
   list.querySelectorAll("button")[active].classList.add("is-watched");
-  if (episodes[active + 1]) {
+  if (episodes[active + 1] && isAvailable(active + 1)) {
     setEpisode(active + 1, true);
     beginPlayback();
   }
@@ -335,6 +340,11 @@ playerFrame.addEventListener("keydown", event => {
 });
 video.tabIndex = 0;
 controls.hidden = false;
+if (readyEpisodes.size && readyEpisodes.size < episodes.length) {
+  const uploadStatus = document.querySelector("#upload-status");
+  uploadStatus.textContent = `Доступно ${readyEpisodes.size} из ${episodes.length}`;
+  uploadStatus.hidden = false;
+}
 next.addEventListener("click", () => {
   setEpisode(active + 1, true);
   beginPlayback();
