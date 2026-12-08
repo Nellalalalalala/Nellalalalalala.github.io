@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#eee9dc">
+  <meta name="theme-color" content="#312921">
   <meta name="description" content="Все 13 серий «Союза Серокрылых» с японским звуком и русскими субтитрами.">
   <title>Союз Серокрылых — Haibane Renmei</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="assets/site.css?v=3">
-  <script defer src="assets/player.js?v=2"></script>
+  <link rel="stylesheet" href="assets/site.css?v=4">
+  <script defer src="assets/player.js?v=4"></script>
 </head>
 <body>
   <div class="page">
@@ -16,22 +16,29 @@
       <a class="wordmark" href="./" aria-label="Союз Серокрылых, главная">
         <span lang="ja">灰羽連盟</span>
       </a>
-      <div class="heading">
-        <p class="series-credit"><span lang="ja-Latn">Haibane Renmei</span> <span aria-hidden="true">·</span> 2002</p>
-        <h1>Союз <span>Серокрылых</span></h1>
-        <p class="language"><span>Японская озвучка</span><span>Русские субтитры Reanimedia</span></p>
-      </div>
-      <figure class="old-home">
-        <img src="assets/old-home.webp" width="845" height="605" alt="Каменная башня Старого Дома под облачным небом">
-        <figcaption><a href="https://webnewtype.com/product/200302000755.html">Старый Дом · Ёситоси Абэ</a></figcaption>
-      </figure>
+      <nav class="site-nav" aria-label="Навигация по странице">
+        <a href="#player">Смотреть</a>
+        <a href="#playlist-title">Серии</a>
+        <a href="#about-title">О сериале</a>
+      </nav>
     </header>
     <main>
+      <div class="heading">
+        <h1>Союз Серокрылых</h1>
+        <p lang="ja-Latn">Haibane Renmei</p>
+      </div>
       <div class="layout">
         <section class="viewing" aria-labelledby="episode-title">
           <div class="player" id="player" role="group" aria-label="Видеоплеер">
             <div class="screen">
-              <video id="video" aria-label="Видео серии" playsinline preload="metadata" poster="assets/poster.webp"></video>
+              <video id="video" aria-label="Видео серии" playsinline preload="metadata" poster="assets/viewing-poster.webp"></video>
+              <div class="screen-header">
+                <div class="episode-description">
+                  <p class="episode-number" id="episode-number">Серия 1 из 13</p>
+                  <h2 id="episode-title">Кокон — Сон о падении с неба — Старый Дом</h2>
+                </div>
+                <p class="media-language"><span>Японская озвучка</span><span>Русские субтитры</span></p>
+              </div>
               <button type="button" class="start" id="start" hidden>
                 <span class="start-disc" aria-hidden="true"><span class="play-icon"></span></span>
                 <span id="start-label">Смотреть</span>
@@ -43,12 +50,15 @@
                 <button class="player-button" id="play-toggle" type="button" aria-label="Воспроизвести" title="Воспроизвести">
                   <span class="play-icon" aria-hidden="true"></span>
                 </button>
+                <button class="player-button" id="next" type="button" aria-label="Следующая серия" title="Следующая серия" disabled>
+                  <span class="skip-icon" aria-hidden="true"><span class="play-icon"></span></span>
+                </button>
+                <span id="time" class="time">0:00 / 22:58</span>
+                <span class="toolbar-space"></span>
                 <button class="player-button" id="mute-toggle" type="button" aria-label="Выключить звук" title="Выключить звук">
                   <span class="sound-icon" aria-hidden="true"></span>
                 </button>
                 <input type="range" id="volume" class="volume" min="0" max="1" step="0.05" value="1" aria-label="Громкость">
-                <span id="time" class="time">0:00 / 0:00</span>
-                <span class="toolbar-space"></span>
                 <button class="player-button captions-button" id="caption-toggle" type="button" aria-pressed="true"
                   aria-label="Русские субтитры" title="Русские субтитры">CC</button>
                 <button class="player-button gear-button" id="settings-toggle" type="button" aria-expanded="false"
@@ -69,22 +79,30 @@
               </div>
             </div>
           </div>
-          <div class="episode-info">
-            <div class="episode-description">
-              <p class="episode-number" id="episode-number">Серия 1 из 13</p>
-              <h2 id="episode-title">Кокон — Сон о падении с неба — Старый Дом</h2>
-            </div>
-            <button type="button" id="next" class="next" disabled>Следующая серия <span aria-hidden="true">→</span></button>
-          </div>
-          <p id="status" class="status" role="status" hidden></p>
-          <noscript><p class="status">Для воспроизведения включи JavaScript.</p></noscript>
         </section>
 
-        <nav class="playlist" aria-labelledby="playlist-title">
+        <nav class="playlist paper" aria-labelledby="playlist-title">
           <h2 id="playlist-title">Серии</h2>
           <ol id="episodes"></ol>
         </nav>
       </div>
+      <p id="status" class="status paper" role="status" hidden></p>
+      <noscript><p class="status paper">Для воспроизведения включи JavaScript.</p></noscript>
+
+      <section class="about paper" aria-labelledby="about-title">
+        <figure class="old-home">
+          <img src="assets/old-home.webp" width="845" height="605" loading="lazy" alt="Каменная башня Старого Дома под облачным небом">
+          <figcaption><a href="https://webnewtype.com/product/200302000755.html">Старый Дом · Ёситоси Абэ</a></figcaption>
+        </figure>
+        <div class="about-copy">
+          <h2 id="about-title">О сериале</h2>
+          <p class="series-details">2002 <span aria-hidden="true">·</span> 13 серий</p>
+          <p>Ракка просыпается в Старом Доме и обнаруживает за спиной серые крылья. Ей предстоит освоиться среди других серокрылых и понять, почему никто из них не помнит жизни до появления в городе за стеной.</p>
+        </div>
+        <div class="watch-action">
+          <button type="button" class="watch" id="watch" hidden><span class="play-icon" aria-hidden="true"></span><span id="watch-label">Смотреть серию 1</span></button>
+        </div>
+      </section>
     </main>
   </div>
 </body>
