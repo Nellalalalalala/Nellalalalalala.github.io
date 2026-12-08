@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#141518">
+  <meta name="theme-color" content="#e8e4d7">
   <meta name="description" content="Все 13 серий «Союза Серокрылых» с японским звуком и русскими субтитрами.">
   <title>Союз Серокрылых — Haibane Renmei</title>
   <link rel="icon" href="data:,">
@@ -25,17 +25,51 @@
       <div class="heading">
         <h1>Союз Серокрылых</h1>
         <p>Японская озвучка <span aria-hidden="true">·</span> Русские субтитры Reanimedia</p>
+        <span class="heading-halo" aria-hidden="true"></span>
       </div>
 
       <div class="layout">
         <section class="viewing" aria-labelledby="episode-title">
-          <div class="screen">
-            <video id="video" aria-label="Видеоплеер" controls playsinline preload="metadata"
-              crossorigin="anonymous" poster="assets/poster.webp"></video>
-            <button type="button" class="start" id="start" hidden>
-              <span class="play-icon" aria-hidden="true"></span>
-              <span id="start-label">Смотреть</span>
-            </button>
+          <div class="player" id="player" role="group" aria-label="Видеоплеер">
+            <div class="screen">
+              <video id="video" aria-label="Видео серии" playsinline preload="metadata"
+                crossorigin="anonymous" poster="assets/poster.webp"></video>
+              <button type="button" class="start" id="start" hidden>
+                <span class="start-disc" aria-hidden="true"><span class="play-icon"></span></span>
+                <span id="start-label">Смотреть</span>
+              </button>
+            </div>
+            <div class="media-controls" id="media-controls" hidden>
+              <input type="range" id="seek" class="seek" min="0" max="1000" value="0" disabled aria-label="Перемотка">
+              <div class="toolbar">
+                <button class="player-button" id="play-toggle" type="button" aria-label="Воспроизвести" title="Воспроизвести">
+                  <span class="play-icon" aria-hidden="true"></span>
+                </button>
+                <button class="player-button" id="mute-toggle" type="button" aria-label="Выключить звук" title="Выключить звук">
+                  <span class="sound-icon" aria-hidden="true"></span>
+                </button>
+                <input type="range" id="volume" class="volume" min="0" max="1" step="0.05" value="1" aria-label="Громкость">
+                <span id="time" class="time">0:00 / 0:00</span>
+                <span class="toolbar-space"></span>
+                <button class="player-button captions-button" id="caption-toggle" type="button" aria-pressed="true"
+                  aria-label="Русские субтитры" title="Русские субтитры">CC</button>
+                <button class="player-button gear-button" id="settings-toggle" type="button" aria-expanded="false"
+                  aria-controls="settings" aria-label="Настройки" title="Настройки">⚙︎</button>
+                <button class="player-button" id="fullscreen-toggle" type="button" aria-label="На весь экран" title="На весь экран">
+                  <span class="fullscreen-icon" aria-hidden="true"></span>
+                </button>
+              </div>
+              <div class="settings" id="settings" hidden>
+                <label for="speed">Скорость</label>
+                <select id="speed">
+                  <option value="0.5">0,5×</option><option value="0.75">0,75×</option>
+                  <option value="1" selected>Обычная</option><option value="1.25">1,25×</option>
+                  <option value="1.5">1,5×</option><option value="2">2×</option>
+                </select>
+                <span>Качество</span><span id="resolution">720p</span>
+                <span>Звук</span><span>Японский</span>
+              </div>
+            </div>
           </div>
           <div class="episode-info">
             <div class="episode-description">
@@ -48,13 +82,17 @@
           <noscript><p class="status">Для воспроизведения включи JavaScript.</p></noscript>
         </section>
 
-        <nav class="playlist" aria-labelledby="playlist-title">
-          <header class="playlist-header">
-            <h2 id="playlist-title">Серии</h2>
-            <span>13 серий</span>
-          </header>
-          <ol id="episodes"></ol>
-        </nav>
+        <aside class="right-column">
+          <nav class="playlist" aria-labelledby="playlist-title">
+            <header class="playlist-header">
+              <h2 id="playlist-title">Серии</h2>
+            </header>
+            <ol id="episodes"></ol>
+          </nav>
+          <figure class="old-home-window" aria-hidden="true">
+            <img src="assets/window.webp" alt="" width="640" height="360">
+          </figure>
+        </aside>
       </div>
     </main>
   </div>
