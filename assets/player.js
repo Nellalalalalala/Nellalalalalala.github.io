@@ -148,6 +148,9 @@ function setEpisode(index, updateAddress = false) {
   episodeButtons.forEach((button, number) => {
     button.setAttribute("aria-current", number === index ? "true" : "false");
   });
+  const row = episodeButtons[index].getBoundingClientRect();
+  const bounds = list.getBoundingClientRect();
+  list.scrollTop += Math.min(0, row.top - bounds.top) + Math.max(0, row.bottom - bounds.bottom);
   next.disabled = index === episodes.length - 1;
   updateStartLabels(saved.times[index] > 4);
   start.hidden = started;
@@ -250,8 +253,8 @@ const episodeButtons = episodes.map(([title, seconds], index) => {
   const duration = document.createElement("span");
   duration.className = "episode-duration";
   duration.textContent = timeLabel(seconds);
-  copy.append(kicker, duration, name);
-  button.append(image, copy);
+  copy.append(kicker, name);
+  button.append(image, copy, duration);
   button.classList.toggle("is-watched", Boolean(saved.watched[index]));
   button.addEventListener("click", () => {
     setEpisode(index, true);
