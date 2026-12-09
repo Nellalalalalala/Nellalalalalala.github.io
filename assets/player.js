@@ -33,8 +33,6 @@ const resolution = document.querySelector("#resolution");
 const list = document.querySelector("#episodes");
 const start = document.querySelector("#start");
 const startLabel = document.querySelector("#start-label");
-const watch = document.querySelector("#watch");
-const watchLabel = document.querySelector("#watch-label");
 const next = document.querySelector("#next");
 const status = document.querySelector("#status");
 const episodeTitle = document.querySelector("#episode-title");
@@ -91,19 +89,13 @@ function labelButton(button, label) {
   button.title = label;
 }
 
-function updateStartLabels(resume) {
-  const action = resume ? "Продолжить" : "Смотреть";
-  startLabel.textContent = action;
-  watchLabel.textContent = `${action} серию ${active + 1}`;
-}
-
 function updatePlaying() {
   playToggle.classList.toggle("is-playing", !video.paused);
   playerFrame.classList.toggle("is-playing", !video.paused);
   labelButton(playToggle, video.paused ? "Воспроизвести" : "Пауза");
   if (!started) return;
   start.hidden = !video.paused;
-  updateStartLabels(video.currentTime > 4 && !video.ended);
+  startLabel.textContent = video.currentTime > 4 && !video.ended ? "Продолжить" : "Смотреть";
 }
 
 function updateVolume() {
@@ -152,7 +144,7 @@ function setEpisode(index, updateAddress = false) {
   const bounds = list.getBoundingClientRect();
   list.scrollTop += Math.min(0, row.top - bounds.top) + Math.max(0, row.bottom - bounds.bottom);
   next.disabled = index === episodes.length - 1;
-  updateStartLabels(saved.times[index] > 4);
+  startLabel.textContent = saved.times[index] > 4 ? "Продолжить" : "Смотреть";
   start.hidden = started;
   showError("");
   updateTimeline();
@@ -368,12 +360,6 @@ playerFrame.addEventListener("keydown", event => {
 });
 video.tabIndex = 0;
 controls.hidden = false;
-watch.hidden = false;
-watch.addEventListener("click", () => {
-  beginPlayback();
-  playerFrame.scrollIntoView({ block: "start" });
-  playToggle.focus({ preventScroll: true });
-});
 next.addEventListener("click", () => {
   setEpisode(active + 1, true);
   beginPlayback();
