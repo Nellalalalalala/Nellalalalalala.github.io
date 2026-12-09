@@ -7,8 +7,8 @@
   <meta name="description" content="Все 13 серий «Союза Серокрылых» с японским звуком и русскими субтитрами.">
   <title>Союз Серокрылых — Haibane Renmei</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="assets/site.css?v=4">
-  <script defer src="assets/player.js?v=4"></script>
+  <link rel="stylesheet" href="assets/site.css?v=5">
+  <script defer src="assets/player.js?v=5"></script>
 </head>
 <body>
   <div class="page">
@@ -16,17 +16,9 @@
       <a class="wordmark" href="./" aria-label="Союз Серокрылых, главная">
         <span lang="ja">灰羽連盟</span>
       </a>
-      <nav class="site-nav" aria-label="Навигация по странице">
-        <a href="#player">Смотреть</a>
-        <a href="#playlist-title">Серии</a>
-        <a href="#about-title">О сериале</a>
-      </nav>
+      <a class="art-credit" href="https://frogkun.com/2015/05/16/the-art-and-aesthetics-of-haibane-renmei/haibane-renmei-full-122982/">Иллюстрация · Ёситоси Абэ</a>
     </header>
-    <main>
-      <div class="heading">
-        <h1>Союз Серокрылых</h1>
-        <p lang="ja-Latn">Haibane Renmei</p>
-      </div>
+    <main aria-label="Союз Серокрылых">
       <div class="layout">
         <section class="viewing" aria-labelledby="episode-title">
           <div class="player" id="player" role="group" aria-label="Видеоплеер">
@@ -78,6 +70,8 @@
                 <span>Звук</span><span>Японский</span>
               </div>
             </div>
+            <p id="status" class="status paper" role="status" hidden></p>
+            <noscript><p class="status paper">Для воспроизведения включи JavaScript.</p></noscript>
           </div>
         </section>
 
@@ -86,9 +80,6 @@
           <ol id="episodes"></ol>
         </nav>
       </div>
-      <p id="status" class="status paper" role="status" hidden></p>
-      <noscript><p class="status paper">Для воспроизведения включи JavaScript.</p></noscript>
-
       <section class="about paper" aria-labelledby="about-title">
         <figure class="old-home">
           <img src="assets/old-home.webp" width="845" height="605" loading="lazy" alt="Каменная башня Старого Дома под облачным небом">
@@ -97,7 +88,10 @@
         <div class="about-copy">
           <h2 id="about-title">О сериале</h2>
           <p class="series-details">2002 <span aria-hidden="true">·</span> 13 серий</p>
-          <p>Ракка просыпается в Старом Доме и обнаруживает за спиной серые крылья. Ей предстоит освоиться среди других серокрылых и понять, почему никто из них не помнит жизни до появления в городе за стеной.</p>
+          <blockquote cite="https://reanimedia.ru/news_03_12_2008.html">
+            <p>«Таинственный город Гури, полностью окруженный высокими стенами. Загадочные люди с крыльями на спине и светящимися нимбами над головой, называющие себя Серокрылыми».</p>
+          </blockquote>
+          <p class="about-source"><a href="https://reanimedia.ru/news_03_12_2008.html">Из аннотации «Реанимедиа»</a></p>
         </div>
         <div class="watch-action">
           <button type="button" class="watch" id="watch" hidden><span class="play-icon" aria-hidden="true"></span><span id="watch-label">Смотреть серию 1</span></button>
