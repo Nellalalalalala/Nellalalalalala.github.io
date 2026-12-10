@@ -20,6 +20,8 @@ const video = document.querySelector("#video");
 const playerFrame = document.querySelector("#player");
 const controls = document.querySelector("#media-controls");
 const playToggle = document.querySelector("#play-toggle");
+const jumpBack = document.querySelector("#jump-back");
+const jumpForward = document.querySelector("#jump-forward");
 const muteToggle = document.querySelector("#mute-toggle");
 const captionToggle = document.querySelector("#caption-toggle");
 const settingsToggle = document.querySelector("#settings-toggle");
@@ -37,6 +39,8 @@ const next = document.querySelector("#next");
 const status = document.querySelector("#status");
 const episodeTitle = document.querySelector("#episode-title");
 const episodeNumber = document.querySelector("#episode-number");
+const masthead = document.querySelector(".masthead");
+const playlist = document.querySelector(".playlist");
 const mediaBase = new URL(document.documentElement.dataset.mediaBase, document.baseURI);
 const captionBase = new URL(document.documentElement.dataset.captionBase || mediaBase, document.baseURI);
 const storageKey = "haibane-progress-v1";
@@ -52,6 +56,9 @@ let active = -1;
 let lastSavedAt = 0;
 let captionsEnabled = true;
 let started = false;
+let controlsTimer;
+let controlPointer = null;
+let videoPointer = "";
 
 function store() {
   try {
@@ -74,6 +81,7 @@ function timeLabel(seconds) {
 function updateTimeline() {
   const duration = Number.isFinite(video.duration) ? video.duration : 0;
   seek.disabled = duration === 0;
+  jumpBack.disabled = jumpForward.disabled = seek.disabled;
   const played = duration ? video.currentTime / duration : 0;
   const end = video.buffered.length ? video.buffered.end(video.buffered.length - 1) : 0;
   const buffered = duration ? Math.min(1, Math.max(played, end / duration)) : 0;
@@ -93,6 +101,7 @@ function updatePlaying() {
   playToggle.classList.toggle("is-playing", !video.paused);
   playerFrame.classList.toggle("is-playing", !video.paused);
   labelButton(playToggle, video.paused ? "Воспроизвести" : "Пауза");
+  revealControls();
   if (!started) return;
   start.hidden = !video.paused;
   startLabel.textContent = video.currentTime > 4 && !video.ended ? "Продолжить" : "Смотреть";
@@ -115,16 +124,63 @@ function changeCaptions() {
 function showSettings(show) {
   settings.hidden = !show;
   settingsToggle.setAttribute("aria-expanded", String(show));
+  revealControls();
 }
 
-function toggleFullscreen() {
-  if (document.fullscreenElement) {
-    document.exitFullscreen().catch(() => {});
-  } else if (playerFrame.requestFullscreen) {
-    playerFrame.requestFullscreen().catch(() => video.webkitEnterFullscreen?.());
-  } else {
-    video.webkitEnterFullscreen?.();
+function hideControls() {
+  if (video.paused || !settings.hidden || controlPointer !== null || controls.querySelector(":focus-visible")) return;
+  if (controls.contains(document.activeElement)) video.focus({ preventScroll: true });
+  playerFrame.classList.add("controls-hidden");
+}
+
+function scheduleControlHide() {
+  clearTimeout(controlsTimer);
+  if (playerFrame.classList.contains("is-fullscreen") && !video.paused && settings.hidden) {
+    controlsTimer = setTimeout(hideControls, 2600);
   }
+}
+
+function revealControls() {
+  playerFrame.classList.remove("controls-hidden");
+  scheduleControlHide();
+}
+
+function syncFullscreen() {
+  const fullscreen = document.fullscreenElement === playerFrame || playerFrame.classList.contains("is-expanded");
+  playerFrame.classList.toggle("is-fullscreen", fullscreen);
+  labelButton(fullscreenToggle, fullscreen ? "Выйти из полноэкранного режима" : "На весь экран");
+  controlPointer = null;
+  revealControls();
+}
+
+function setExpanded(expanded) {
+  playerFrame.classList.toggle("is-expanded", expanded);
+  document.body.classList.toggle("player-expanded", expanded);
+  masthead.inert = expanded;
+  playlist.inert = expanded;
+  syncFullscreen();
+  fullscreenToggle.focus({ preventScroll: true });
+}
+
+async function toggleFullscreen() {
+  if (document.fullscreenElement === playerFrame) {
+    await document.exitFullscreen().catch(() => {});
+    return;
+  }
+  if (playerFrame.classList.contains("is-expanded")) {
+    setExpanded(false);
+    return;
+  }
+  if (playerFrame.requestFullscreen && document.fullscreenEnabled) {
+    try {
+      await playerFrame.requestFullscreen();
+      return;
+    } catch {
+      if (document.fullscreenElement === playerFrame) return;
+    }
+  }
+  // Keep the custom toolbar available on browsers that only fullscreen the video element.
+  setExpanded(true);
 }
 
 function setEpisode(index, updateAddress = false) {
@@ -309,12 +365,30 @@ function togglePlay() {
   else video.pause();
 }
 
+function jumpBy(seconds) {
+  if (!Number.isFinite(video.duration)) return;
+  video.currentTime = Math.min(video.duration, Math.max(0, video.currentTime + seconds));
+  updateTimeline();
+}
+
 start.addEventListener("click", () => {
   beginPlayback();
   playToggle.focus({ preventScroll: true });
 });
-video.addEventListener("click", togglePlay);
+video.addEventListener("pointerdown", event => { videoPointer = event.pointerType; });
+video.addEventListener("click", event => {
+  const touch = (event.pointerType || videoPointer) === "touch";
+  videoPointer = "";
+  if (touch && playerFrame.classList.contains("is-fullscreen") && !video.paused) {
+    if (playerFrame.classList.contains("controls-hidden")) revealControls();
+    else hideControls();
+    return;
+  }
+  togglePlay();
+});
 playToggle.addEventListener("click", togglePlay);
+jumpBack.addEventListener("click", () => jumpBy(-15));
+jumpForward.addEventListener("click", () => jumpBy(15));
 seek.addEventListener("input", () => {
   if (Number.isFinite(video.duration)) video.currentTime = Number(seek.value) * video.duration / 1000;
 });
@@ -341,21 +415,37 @@ speed.addEventListener("change", () => {
   video.defaultPlaybackRate = Number(speed.value);
   video.playbackRate = Number(speed.value);
 });
-fullscreenToggle.hidden = !playerFrame.requestFullscreen && !video.webkitEnterFullscreen;
 fullscreenToggle.addEventListener("click", toggleFullscreen);
-document.addEventListener("fullscreenchange", () => {
-  labelButton(fullscreenToggle, document.fullscreenElement ? "Выйти из полноэкранного режима" : "На весь экран");
+document.addEventListener("fullscreenchange", syncFullscreen);
+playerFrame.addEventListener("pointermove", event => {
+  if (event.pointerType === "mouse" && playerFrame.classList.contains("is-fullscreen")) revealControls();
 });
+controls.addEventListener("pointerdown", event => {
+  controlPointer = event.pointerId;
+  revealControls();
+});
+for (const type of ["pointerup", "pointercancel"]) {
+  window.addEventListener(type, event => {
+    if (controlPointer !== event.pointerId) return;
+    controlPointer = null;
+    scheduleControlHide();
+  });
+}
+controls.addEventListener("focusin", revealControls);
+controls.addEventListener("focusout", scheduleControlHide);
 playerFrame.addEventListener("keydown", event => {
-  if (event.key === "Escape") showSettings(false);
+  revealControls();
+  if (event.key === "Escape") {
+    if (!settings.hidden) showSettings(false);
+    else if (playerFrame.classList.contains("is-expanded")) setExpanded(false);
+  }
   if (event.target.closest("input, select, button")) return;
   if (event.key === " " || event.key.toLowerCase() === "k") {
     event.preventDefault();
     togglePlay();
   } else if ((event.key === "ArrowLeft" || event.key === "ArrowRight") && Number.isFinite(video.duration)) {
     event.preventDefault();
-    const change = event.key === "ArrowLeft" ? -5 : 5;
-    video.currentTime = Math.min(video.duration, Math.max(0, video.currentTime + change));
+    jumpBy(event.key === "ArrowLeft" ? -5 : 5);
   }
 });
 video.tabIndex = 0;

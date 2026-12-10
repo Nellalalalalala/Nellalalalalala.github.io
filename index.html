@@ -7,8 +7,8 @@
   <meta name="description" content="Все 13 серий «Союза Серокрылых» с японским звуком и русскими субтитрами.">
   <title>Союз Серокрылых — Haibane Renmei</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="assets/site.css?v=7">
-  <script defer src="assets/player.js?v=7"></script>
+  <link rel="stylesheet" href="assets/site.css?v=8">
+  <script defer src="assets/player.js?v=8"></script>
 </head>
 <body>
   <div class="page">
@@ -43,25 +43,34 @@
             <div class="media-controls" id="media-controls" hidden>
               <input type="range" id="seek" class="seek" min="0" max="1000" value="0" disabled aria-label="Перемотка">
               <div class="toolbar">
-                <button class="player-button" id="play-toggle" type="button" aria-label="Воспроизвести" title="Воспроизвести">
-                  <span class="play-icon" aria-hidden="true"></span>
-                </button>
-                <button class="player-button" id="next" type="button" aria-label="Следующая серия" title="Следующая серия" disabled>
-                  <span class="skip-icon" aria-hidden="true"><span class="play-icon"></span></span>
-                </button>
-                <span id="time" class="time">0:00 / 22:58</span>
-                <span class="toolbar-space"></span>
-                <button class="player-button" id="mute-toggle" type="button" aria-label="Выключить звук" title="Выключить звук">
-                  <span class="sound-icon" aria-hidden="true"></span>
-                </button>
-                <input type="range" id="volume" class="volume" min="0" max="1" step="0.05" value="1" aria-label="Громкость">
-                <button class="player-button captions-button" id="caption-toggle" type="button" aria-pressed="true"
-                  aria-label="Русские субтитры" title="Русские субтитры">CC</button>
-                <button class="player-button gear-button" id="settings-toggle" type="button" aria-expanded="false"
-                  aria-controls="settings" aria-label="Настройки" title="Настройки">⚙︎</button>
-                <button class="player-button" id="fullscreen-toggle" type="button" aria-label="На весь экран" title="На весь экран">
-                  <span class="fullscreen-icon" aria-hidden="true"></span>
-                </button>
+                <div class="toolbar-group">
+                  <button class="player-button jump-back" id="jump-back" type="button" aria-label="Назад на 15 секунд" title="Назад на 15 секунд" disabled>
+                    <span class="jump-icon" aria-hidden="true">15</span>
+                  </button>
+                  <button class="player-button" id="play-toggle" type="button" aria-label="Воспроизвести" title="Воспроизвести">
+                    <span class="play-icon" aria-hidden="true"></span>
+                  </button>
+                  <button class="player-button jump-forward" id="jump-forward" type="button" aria-label="Вперёд на 15 секунд" title="Вперёд на 15 секунд" disabled>
+                    <span class="jump-icon" aria-hidden="true">15</span>
+                  </button>
+                  <button class="player-button" id="next" type="button" aria-label="Следующая серия" title="Следующая серия" disabled>
+                    <span class="skip-icon" aria-hidden="true"><span class="play-icon"></span></span>
+                  </button>
+                  <span id="time" class="time">0:00 / 22:58</span>
+                </div>
+                <div class="toolbar-group">
+                  <button class="player-button" id="mute-toggle" type="button" aria-label="Выключить звук" title="Выключить звук">
+                    <span class="sound-icon" aria-hidden="true"></span>
+                  </button>
+                  <input type="range" id="volume" class="volume" min="0" max="1" step="0.05" value="1" aria-label="Громкость">
+                  <button class="player-button captions-button" id="caption-toggle" type="button" aria-pressed="true"
+                    aria-label="Русские субтитры" title="Русские субтитры">CC</button>
+                  <button class="player-button gear-button" id="settings-toggle" type="button" aria-expanded="false"
+                    aria-controls="settings" aria-label="Настройки" title="Настройки">⚙︎</button>
+                  <button class="player-button" id="fullscreen-toggle" type="button" aria-label="На весь экран" title="На весь экран">
+                    <span class="fullscreen-icon" aria-hidden="true"></span>
+                  </button>
+                </div>
               </div>
               <div class="settings" id="settings" hidden>
                 <label for="speed">Скорость</label>
